@@ -9,8 +9,5 @@ RUN apt-get update && \
 # Set working directory inside container
 WORKDIR /root
 
-# Copy the entire src folder (from project root) into container
-COPY src /root/src
-
 # Default command keeps container alive for test.sh to exec scripts
 CMD ["tail", "-f", "/dev/null"]
