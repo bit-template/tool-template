@@ -23,7 +23,11 @@ echo "[INFO] Cleaning up any stale container..."
 docker rm -f "$CONTAINER_NAME" >/dev/null 2>&1 || true
 
 echo "[INFO] Starting sandbox container..."
-docker run --rm --name "$CONTAINER_NAME" -d "$IMAGE_NAME" tail -f /dev/null
+docker run --rm --name "$CONTAINER_NAME" \
+  -v "$SRC_DIR:/root/src" \
+  -v "$SCRIPT_DIR:/root/test" \
+  -d "$IMAGE_NAME" tail -f /dev/null
+
 
 # --- Results tracking ---
 RESULT_INSTALL="PASS"
