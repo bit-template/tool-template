@@ -1,0 +1,106 @@
+<?xml version='1.1' encoding='UTF-8'?>
+
+<jenkins.branch.OrganizationFolder>
+
+  <actions/>
+
+  <description>GitHub Organization Folder</description>
+
+  <properties>
+
+    <jenkins.branch.OrganizationChildHealthMetricsProperty>
+      <templates>
+
+        <com.cloudbees.hudson.plugins.folder.health.NamedChildHealthMetric>
+          <childName></childName>
+        </com.cloudbees.hudson.plugins.folder.health.NamedChildHealthMetric>
+
+        <com.cloudbees.hudson.plugins.folder.health.WorstChildHealthMetric>
+          <nonRecursive>false</nonRecursive>
+        </com.cloudbees.hudson.plugins.folder.health.WorstChildHealthMetric>
+
+      </templates>
+    </jenkins.branch.OrganizationChildHealthMetricsProperty>
+
+    <jenkins.branch.OrganizationChildOrphanedItemsProperty>
+      <strategy class="jenkins.branch.OrganizationChildOrphanedItemsProperty$Inherit"/>
+    </jenkins.branch.OrganizationChildOrphanedItemsProperty>
+
+    <!-- Enable triggers for branch builds -->
+    <jenkins.branch.OrganizationChildTriggersProperty>
+      <templates>
+        <!-- Periodic scan of the org folder -->
+        <com.cloudbees.hudson.plugins.folder.computed.PeriodicFolderTrigger>
+          <spec>H H * * *</spec> <!-- scan once per day -->
+          <interval>86400000</interval> <!-- 24 hours in ms -->
+        </com.cloudbees.hudson.plugins.folder.computed.PeriodicFolderTrigger>
+      </templates>
+    </jenkins.branch.OrganizationChildTriggersProperty>
+  </properties>
+
+  <folderViews class="jenkins.branch.OrganizationFolderViewHolder">
+    <owner reference="../.."/>
+  </folderViews>
+
+  <healthMetrics/>
+
+  <icon class="jenkins.branch.MetadataActionFolderIcon">
+    <owner class="jenkins.branch.OrganizationFolder" reference="../.."/>
+  </icon>
+
+  <orphanedItemStrategy
+    class="com.cloudbees.hudson.plugins.folder.computed.DefaultOrphanedItemStrategy">
+
+    <pruneDeadBranches>false</pruneDeadBranches>
+    <daysToKeep>-1</daysToKeep>
+    <numToKeep>20</numToKeep> <!-- keep last 20 builds per branch -->
+    <abortBuilds>false</abortBuilds>
+  </orphanedItemStrategy>
+
+  <triggers>
+    <com.cloudbees.hudson.plugins.folder.computed.PeriodicFolderTrigger>
+      <spec>H H * * *</spec> <!-- scan once per day -->
+      <interval>86400000</interval> <!-- 24 hours in ms -->
+    </com.cloudbees.hudson.plugins.folder.computed.PeriodicFolderTrigger>
+  </triggers>
+
+  <disabled>false</disabled>
+
+  <navigators>
+    <org.jenkinsci.plugins.github__branch__source.GitHubSCMNavigator>
+      <repoOwner>${GITHUB_ORG}</repoOwner>
+      <apiUri>https://api.github.com</apiUri>
+      <credentialsId>${CREDENTIALS_ID}</credentialsId>
+      <enableAvatar>false</enableAvatar>
+      <traits>
+        <!-- Discover only main branch -->
+        <org.jenkinsci.plugins.github__branch__source.BranchDiscoveryTrait>
+          <strategyId>1</strategyId> <!-- build branch heads -->
+        </org.jenkinsci.plugins.github__branch__source.BranchDiscoveryTrait>
+      
+        <!-- Restrict branch discovery to main -->
+        <org.jenkinsci.plugins.github__branch__source.WildcardSCMHeadFilterTrait>
+          <includes>main</includes>
+          <excludes>*</excludes>
+        </org.jenkinsci.plugins.github__branch__source.WildcardSCMHeadFilterTrait>
+      
+        <!-- Discover pull requests from origin -->
+        <org.jenkinsci.plugins.github__branch__source.OriginPullRequestDiscoveryTrait>
+          <strategyId>2</strategyId> <!-- build PRs merged with target branch -->
+        </org.jenkinsci.plugins.github__branch__source.OriginPullRequestDiscoveryTrait>
+      </traits>
+    </org.jenkinsci.plugins.github__branch__source.GitHubSCMNavigator>
+  </navigators>
+
+  <projectFactories>
+    <org.jenkinsci.plugins.workflow.multibranch.WorkflowMultiBranchProjectFactory>
+      <scriptPath>${JENKINSFILE_PATH}</scriptPath>
+    </org.jenkinsci.plugins.workflow.multibranch.WorkflowMultiBranchProjectFactory>
+  </projectFactories>
+
+  <buildStrategies/>
+
+  <strategy class="jenkins.branch.DefaultBranchPropertyStrategy">
+    <properties class="empty-list"/>
+  </strategy>
+</jenkins.branch.OrganizationFolder>
